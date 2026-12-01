@@ -5,8 +5,8 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
-  // Load saved pricing mode & cart from localStorage
-  const savedMode = localStorage.getItem('janki_pricing_mode') || 'retail';
+  // Wholesale-first online catalog (Retail clicks open Visit Store modal)
+  const savedMode = 'wholesale';
   let savedCart = [];
   try {
     const rawCart = localStorage.getItem('janki_cart');
@@ -53,7 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Save Mode to LocalStorage
   function saveModeToStorage(mode) {
     try {
-      localStorage.setItem('janki_pricing_mode', mode);
+      localStorage.setItem('janki_pricing_mode_v2', mode);
     } catch (e) {
       console.warn('Could not save mode to localStorage', e);
     }
@@ -62,11 +62,15 @@ document.addEventListener('DOMContentLoaded', () => {
   // DOM Elements Cache (with safe references)
   const elements = {
     wholesaleToggle: document.getElementById('wholesale-toggle'),
+    modeBtnWholesale: document.getElementById('mode-btn-wholesale'),
+    modeBtnRetail: document.getElementById('mode-btn-retail'),
     optRetail: document.getElementById('opt-retail'),
     optWholesale: document.getElementById('opt-wholesale'),
     switchToWholesaleBtn: document.getElementById('switch-to-wholesale-btn'),
     footerToggleWholesale: document.getElementById('footer-toggle-wholesale'),
     modeExplainerPill: document.getElementById('pill-retail-view'),
+    modeCallPrompt: document.getElementById('mode-call-prompt'),
+    homeCategoryPills: document.getElementById('home-category-pills'),
 
     globalSearch: document.getElementById('global-search'),
     clearSearchBtn: document.getElementById('clear-search-btn'),
@@ -203,6 +207,9 @@ document.addEventListener('DOMContentLoaded', () => {
       initProductDetailPage();
     } else {
       // We are on index.html or products.html or categories.html
+      if (elements.productsGrid && !document.getElementById('catalog-sidebar')) {
+        state.visibleCount = 8;
+      }
       if (elements.productsGrid) {
         parseURLParamsAndFilter();
       }
@@ -257,6 +264,11 @@ document.addEventListener('DOMContentLoaded', () => {
       elements.wholesaleToggle.checked = isWholesale;
     }
 
+    if (elements.modeBtnWholesale && elements.modeBtnRetail) {
+      elements.modeBtnWholesale.classList.toggle('active', isWholesale);
+      elements.modeBtnRetail.classList.toggle('active', !isWholesale);
+    }
+
     if (elements.optRetail && elements.optWholesale) {
       if (isWholesale) {
         elements.optRetail.classList.remove('active');
@@ -269,39 +281,41 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (elements.drawerPricingMode) {
       elements.drawerPricingMode.textContent = isWholesale 
-        ? 'Mode: Wholesale (B2B Bulk Rates)' 
-        : 'Mode: Retail (Single Pieces)';
+        ? 'Wholesale Rates (Bulk / Carton)' 
+        : 'Retail Rates (Single Piece)';
     }
 
     if (elements.priceModeIndicator) {
-      elements.priceModeIndicator.textContent = isWholesale ? '₹ Bulk' : '₹ Retail';
+      elements.priceModeIndicator.textContent = isWholesale ? '₹ Bulk Rate' : '₹ Single Price';
+    }
+
+    if (elements.pdpModeToggle) {
+      elements.pdpModeToggle.textContent = 'Buying 1 piece? Visit Our Store (Map & Phone)';
     }
 
     if (elements.modeExplainerPill) {
-      if (isWholesale) {
-        elements.modeExplainerPill.innerHTML = `
-          <div class="mode-pill-icon">📦</div>
-          <div>
-            <strong>Wholesale / B2B Retailer Mode Active</strong>
-            <p>Master carton prices, bundle rates on moulding sticks, and bulk margins active. GST invoice and transport logistics available.</p>
-          </div>
-        `;
-      } else {
-        elements.modeExplainerPill.innerHTML = `
-          <div class="mode-pill-icon">🎨</div>
-          <div>
-            <strong>Retail & Custom Framing Active</strong>
-            <p>Single piece pricing with custom sizing for pooja mandirs, wedding portraits, and corporate awards. No MOQ.</p>
-          </div>
-        `;
-      }
+      elements.modeExplainerPill.innerHTML = `
+        <div class="mode-pill-icon">📦</div>
+        <div>
+          <strong>Showing Wholesale Rates (Shops &amp; Bulk Buyers)</strong>
+          <p>Factory carton &amp; moulding bundle prices active. GST bill &amp; Pan-India transport available.</p>
+        </div>
+      `;
+    }
+
+    if (elements.switchToWholesaleBtn) {
+      elements.switchToWholesaleBtn.textContent = '🏬 Visit Store for Retail (Map & Phone)';
+    }
+
+    if (elements.modeCallPrompt) {
+      elements.modeCallPrompt.textContent = 'Buying single pieces for home or personal use?';
     }
 
     if (showNotification) {
       if (isWholesale) {
-        showToast('🏢 Wholesale B2B pricing activated (Carton & Bundle Rates)');
+        showToast('📦 Wholesale bulk rates shown');
       } else {
-        showToast('🎨 Retail single-piece pricing activated');
+        showToast('🛍️ Single-piece retail prices shown');
       }
     }
   }
@@ -362,7 +376,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // =========================================================================
-  // Category Setup (Home Page Preview)
+  // Category Setup (Home Page Preview - Clean Visual Cards)
   // =========================================================================
   function setupCategoriesGrid() {
     if (!elements.categoriesGrid) return;
@@ -374,20 +388,16 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="category-img-wrap">
             <img src="${cat.photoUrl}" alt="${cat.name}" class="category-photo" loading="lazy" />
             <div class="category-img-overlay"></div>
-            <div class="category-badge-chip ${cat.isPrimary ? 'primary-highlight' : ''}">
-              <span>${cat.icon}</span>
-              <span>${cat.isPrimary ? '★ Primary Speciality' : 'Collection'}</span>
-            </div>
-            <span class="category-count-tag">${cat.count} Items</span>
+            ${cat.isPrimary ? '<div class="category-badge-chip primary-highlight"><span>🕉️ Top Seller</span></div>' : ''}
           </div>
           <div class="category-card-content">
             <div>
-              <h3>${cat.name}</h3>
+              <h3>${cat.icon} ${cat.name}</h3>
               <p>${cat.description}</p>
             </div>
             <div class="category-card-footer">
-              <span>Explore Collection</span>
-              <span>&rarr;</span>
+              <span>From ₹${cat.startingPrice}</span>
+              <span class="cat-go-link">Browse &rarr;</span>
             </div>
           </div>
         </div>
@@ -647,7 +657,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (elements.catalogSubtitle) {
       const activeCat = CATEGORIES_DATA.find(c => c.id === state.selectedCategory);
       const catName = activeCat ? activeCat.name : 'All Framing';
-      elements.catalogSubtitle.textContent = `Browsing ${catName} (${state.pricingMode === 'wholesale' ? 'B2B Wholesale Carton Pricing' : 'Retail Single Frame Pricing'})`;
+      elements.catalogSubtitle.textContent = `${catName} • Wholesale Rates`;
     }
 
     renderActiveFilterTags();
@@ -745,43 +755,31 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // =========================================================================
-  // Product Card HTML Builder with Realistic Indian Photos & Links
+  // Product Card HTML Builder (Simple & Readable for Business Buyers)
   // =========================================================================
   function createProductCardHTML(prod) {
     const isWholesale = state.pricingMode === 'wholesale';
     const activePrice = isWholesale ? prod.priceWholesale : prod.priceRetail;
     const priceFormatted = formatINR(activePrice);
+    const packMin = prod.moq || 5;
 
     let badgeHTML = '';
-    if (prod.category === 'hindu-gods') {
-      badgeHTML += `<span class="prod-badge god-frame">🕉️ Pooja Mandir</span>`;
-    } else if (prod.category === 'wedding-marriage') {
-      badgeHTML += `<span class="prod-badge marriage">💍 Wedding</span>`;
-    } else if (prod.category === 'corporate-framing') {
-      badgeHTML += `<span class="prod-badge corporate">🏢 Corporate</span>`;
-    } else if (prod.category === 'bulk-retail-cartons') {
-      badgeHTML += `<span class="prod-badge wholesale-pack">📦 Retail Carton</span>`;
-    } else if (prod.category === 'mouldings' || prod.category === 'framing-materials') {
-      badgeHTML += `<span class="prod-badge materials">🪵 Workshop Material</span>`;
-    }
-
     if (prod.isBestseller) {
-      badgeHTML += `<span class="prod-badge bestseller">★ Bestseller</span>`;
+      badgeHTML = `<span class="prod-badge bestseller">★ Most Sold</span>`;
+    } else if (prod.category === 'bulk-retail-cartons') {
+      badgeHTML = `<span class="prod-badge wholesale-pack">📦 Bulk Carton</span>`;
+    } else if (prod.category === 'mouldings' || prod.category === 'framing-materials') {
+      badgeHTML = `<span class="prod-badge materials">🪵 Material</span>`;
     }
 
-    let wholesaleNote = '';
-    if (isWholesale) {
-      wholesaleNote = `<span class="wholesale-tier-hint">${prod.wholesalePackInfo}</span>`;
-    } else {
-      wholesaleNote = `<span class="wholesale-tier-hint" style="color:#008f9c;">Single Unit • Bulk Discounts Available</span>`;
-    }
+    const packLine = isWholesale
+      ? `<div class="wholesale-tier-hint">📦 Min. ${packMin} pcs &bull; <span class="retail-strike-inline">Retail ${formatINR(prod.priceRetail)}</span></div>`
+      : `<div class="wholesale-tier-hint" style="color:#008f9c;">Single Piece &bull; Bulk: ${formatINR(prod.priceWholesale)}/pc</div>`;
 
     return `
       <article class="product-card" data-product-id="${prod.id}">
         <div class="product-card-media">
-          <div class="product-badges">
-            ${badgeHTML}
-          </div>
+          ${badgeHTML ? `<div class="product-badges">${badgeHTML}</div>` : ''}
           <a href="product-detail.html?id=${prod.id}" class="product-img-link" aria-label="View ${prod.name}">
             <img 
               src="${prod.photoUrl}" 
@@ -791,43 +789,43 @@ document.addEventListener('DOMContentLoaded', () => {
               onerror="this.src='https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?w=600&auto=format&fit=crop&q=80'"
             />
           </a>
-          <div class="product-quick-view-overlay">
-            <button class="btn-quick-view" data-action="quick-view" data-product-id="${prod.id}" aria-label="Quick specs preview">
-              Quick Specs
-            </button>
-          </div>
         </div>
 
         <div class="product-card-body">
           <div class="product-meta-row">
-            <span class="product-sku">SKU: ${prod.sku}</span>
-            <span class="product-stock" style="color: ${prod.inStock ? '#218350' : '#dc2626'}">
-              ${prod.inStock ? '● In Stock' : 'Custom Order'}
+            <span class="product-dimensions-inline">${prod.dimensions}</span>
+            <span class="product-stock" style="color: ${prod.inStock ? '#218350' : '#b45309'}">
+              ${prod.inStock ? '● Ready' : 'Made to Order'}
             </span>
           </div>
 
           <h3 class="product-title" title="${prod.name}">
             <a href="product-detail.html?id=${prod.id}">${prod.name}</a>
           </h3>
-          <p class="product-dimensions">${prod.dimensions}</p>
-
-          <div class="product-rating">
-            <span>★★★★★</span>
-            <span class="review-count">(${prod.reviewsCount})</span>
-          </div>
 
           <div class="product-price-box">
-            <span class="price-main">${priceFormatted}</span>
-            <span class="price-label">${isWholesale ? 'ea (Wholesale B2B)' : 'ea (Retail)'}</span>
-            ${wholesaleNote}
+            <div class="price-main-row">
+              <span class="price-main">${priceFormatted}</span>
+              <span class="price-label">${isWholesale ? '/ pc (Bulk Rate)' : '/ piece'}</span>
+            </div>
+            ${packLine}
+          </div>
+
+          <div class="card-qty-row">
+            <span class="card-qty-label">Qty:</span>
+            <div class="card-qty-stepper">
+              <button type="button" class="card-qty-btn" data-action="card-qty-minus" aria-label="Decrease quantity">&minus;</button>
+              <input type="number" class="card-qty-input" value="${packMin}" min="1" max="5000" aria-label="Quantity for ${prod.name}">
+              <button type="button" class="card-qty-btn" data-action="card-qty-plus" aria-label="Increase quantity">+</button>
+            </div>
           </div>
 
           <div class="product-card-actions">
             <a href="product-detail.html?id=${prod.id}" class="btn btn-outline btn-card-add">
-              Details &rarr;
+              View
             </a>
-            <button class="btn btn-primary btn-card-add" data-action="add-cart" data-product-id="${prod.id}">
-              ${isWholesale ? '+ Add Carton' : '+ Add to Order'}
+            <button type="button" class="btn btn-primary btn-card-add" data-action="add-cart" data-product-id="${prod.id}">
+              + Add ${packMin} pcs
             </button>
           </div>
         </div>
@@ -847,14 +845,61 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
 
-    // Add to Cart
+    // Inline Card Quantity Steppers (+ / - / direct input)
+    container.querySelectorAll('.product-card').forEach(card => {
+      const qtyInput = card.querySelector('.card-qty-input');
+      const minusBtn = card.querySelector('[data-action="card-qty-minus"]');
+      const plusBtn = card.querySelector('[data-action="card-qty-plus"]');
+      const addBtn = card.querySelector('[data-action="add-cart"]');
+      if (!qtyInput || !addBtn) return;
+
+      const syncCardAddLabel = () => {
+        let val = parseInt(qtyInput.value, 10);
+        if (isNaN(val) || val < 1) val = 1;
+        qtyInput.value = val;
+        addBtn.textContent = `+ Add ${val} ${val === 1 ? 'pc' : 'pcs'}`;
+      };
+
+      if (minusBtn) {
+        minusBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          let val = parseInt(qtyInput.value, 10) || 1;
+          if (val > 1) {
+            qtyInput.value = val - 1;
+            syncCardAddLabel();
+          }
+        });
+      }
+
+      if (plusBtn) {
+        plusBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          let val = parseInt(qtyInput.value, 10) || 1;
+          qtyInput.value = val + 1;
+          syncCardAddLabel();
+        });
+      }
+
+      qtyInput.addEventListener('change', syncCardAddLabel);
+      qtyInput.addEventListener('input', () => {
+        const val = parseInt(qtyInput.value, 10);
+        if (!isNaN(val) && val >= 1) {
+          addBtn.textContent = `+ Add ${val} ${val === 1 ? 'pc' : 'pcs'}`;
+        }
+      });
+    });
+
+    // Add to Cart (uses selected inline quantity)
     container.querySelectorAll('[data-action="add-cart"]').forEach(btn => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         const id = btn.getAttribute('data-product-id');
         const prod = PRODUCTS_DATA.find(p => p.id === id);
         if (prod) {
-          const qty = state.pricingMode === 'wholesale' ? (prod.moq || 6) : 1;
+          const card = btn.closest('.product-card');
+          const qtyInput = card ? card.querySelector('.card-qty-input') : null;
+          let qty = qtyInput ? parseInt(qtyInput.value, 10) : (prod.moq || 5);
+          if (isNaN(qty) || qty < 1) qty = 1;
           addToCart(prod, qty);
         }
       });
@@ -872,8 +917,9 @@ document.addEventListener('DOMContentLoaded', () => {
     state.pdpCurrentProduct = product;
     state.pdpSelectedSize = product.availableSizes ? product.availableSizes[0] : product.dimensions;
     state.pdpSelectedFinish = product.finish || 'Antique Temple Gold';
-    state.pdpQuantity = 1;
+    state.pdpQuantity = state.pricingMode === 'wholesale' ? (product.moq || 5) : 1;
     state.pdpSizeMultiplier = 1.0;
+    if (elements.pdpQtyInput) elements.pdpQtyInput.value = state.pdpQuantity;
 
     // 1. Page Title & Meta
     document.title = `${product.name} | Janki Framings`;
@@ -1091,12 +1137,9 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
-    // 7. Inline Mode Toggle on PDP
+    // 7. Inline Retail Store Trigger on PDP
     if (elements.pdpModeToggle) {
-      elements.pdpModeToggle.addEventListener('click', () => {
-        const nextMode = state.pricingMode === 'retail' ? 'wholesale' : 'retail';
-        setPricingMode(nextMode);
-      });
+      elements.pdpModeToggle.addEventListener('click', openRetailStoreModal);
     }
 
     // 8. Add to Order Button on PDP
@@ -1668,6 +1711,96 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // =========================================================================
+  // Retail Visit-Store Modal (Map & Phone Number)
+  // =========================================================================
+  function ensureRetailStoreModal() {
+    let modal = document.getElementById('retail-store-modal');
+    if (modal) return modal;
+
+    modal = document.createElement('div');
+    modal.className = 'modal-backdrop hidden';
+    modal.id = 'retail-store-modal';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-labelledby', 'retail-store-title');
+
+    modal.innerHTML = `
+      <div class="modal-dialog modal-retail-store">
+        <button type="button" class="modal-close-btn" id="retail-store-close-btn" aria-label="Close dialog">&times;</button>
+        <div class="modal-body retail-store-modal-wrap">
+          <div class="retail-store-header">
+            <span class="badge-pill gold">Retail Showroom</span>
+            <h2 id="retail-store-title">Visit Our Store for Retail Transactions</h2>
+            <p>Online ordering is reserved for wholesale bulk buyers. For single-piece retail frames, pooja mandirs, and custom family framing, please visit or call our showroom.</p>
+          </div>
+
+          <div class="store-contact-grid">
+            <div class="store-info-card">
+              <div class="store-info-label">📞 Call Showroom</div>
+              <a href="tel:+919876543210" class="store-phone-highlight">+91 98765 43210</a>
+              <div class="store-info-sub">Mon &ndash; Sat: 9:00 AM &ndash; 8:00 PM<br>Sunday: 10:00 AM &ndash; 2:00 PM</div>
+            </div>
+
+            <div class="store-info-card">
+              <div class="store-info-label">📍 Store Address</div>
+              <div class="store-address-text">
+                <strong>Janki Framing Works</strong><br>
+                Plot 42-B, Industrial Estate,<br>
+                Main Market Road, New Delhi, India
+              </div>
+            </div>
+          </div>
+
+          <div class="store-map-wrap">
+            <div class="store-map-fallback">
+              <div class="map-pin-badge">📍</div>
+              <strong>Janki Framing Works Showroom</strong>
+              <span>Plot 42-B, Industrial Estate, Main Market Road, New Delhi</span>
+            </div>
+            <iframe
+              title="Janki Framings Showroom Map"
+              src="https://maps.google.com/maps?q=Connaught%20Place%20New%20Delhi%20India&t=&z=14&ie=UTF8&iwloc=&output=embed"
+              referrerpolicy="no-referrer-when-downgrade"
+              allowfullscreen
+            ></iframe>
+          </div>
+
+          <div class="retail-store-actions">
+            <a href="tel:+919876543210" class="btn btn-primary">📞 Call Store Now</a>
+            <a href="https://maps.google.com/?q=Connaught+Place+New+Delhi+India" target="_blank" rel="noopener" class="btn btn-gold">📍 Open Google Maps</a>
+            <button type="button" class="btn btn-outline" id="retail-store-done-btn">Back to Wholesale</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    const closeBtn = modal.querySelector('#retail-store-close-btn');
+    const doneBtn = modal.querySelector('#retail-store-done-btn');
+    if (closeBtn) closeBtn.addEventListener('click', closeRetailStoreModal);
+    if (doneBtn) doneBtn.addEventListener('click', closeRetailStoreModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeRetailStoreModal();
+    });
+
+    return modal;
+  }
+
+  function openRetailStoreModal() {
+    const modal = ensureRetailStoreModal();
+    modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeRetailStoreModal() {
+    const modal = document.getElementById('retail-store-modal');
+    if (!modal) return;
+    modal.classList.add('hidden');
+    document.body.style.overflow = '';
+  }
+
+  // =========================================================================
   // Toast Notifications
   // =========================================================================
   function showToast(msg) {
@@ -1689,25 +1822,52 @@ document.addEventListener('DOMContentLoaded', () => {
   // Global Event Listeners
   // =========================================================================
   function setupEventListeners() {
-    // Wholesale Mode Switcher
+    // Wholesale / Retail Triggers (Retail opens Visit Store modal with map & phone)
+    if (elements.modeBtnWholesale) {
+      elements.modeBtnWholesale.addEventListener('click', () => setPricingMode('wholesale'));
+    }
+
+    if (elements.modeBtnRetail) {
+      elements.modeBtnRetail.addEventListener('click', openRetailStoreModal);
+    }
+
     if (elements.wholesaleToggle) {
       elements.wholesaleToggle.addEventListener('change', (e) => {
-        setPricingMode(e.target.checked ? 'wholesale' : 'retail');
+        if (e.target.checked) {
+          setPricingMode('wholesale');
+        } else {
+          e.target.checked = true;
+          openRetailStoreModal();
+        }
       });
     }
 
     if (elements.switchToWholesaleBtn) {
-      elements.switchToWholesaleBtn.addEventListener('click', () => {
-        setPricingMode('wholesale');
-        const catalogSec = document.getElementById('catalog-section');
-        if (catalogSec) catalogSec.scrollIntoView({ behavior: 'smooth' });
+      elements.switchToWholesaleBtn.addEventListener('click', openRetailStoreModal);
+    }
+
+    document.querySelectorAll('.open-retail-store-btn').forEach(btn => {
+      btn.addEventListener('click', openRetailStoreModal);
+    });
+
+    // Home Page Simple Category Filter Pills
+    if (elements.homeCategoryPills) {
+      elements.homeCategoryPills.querySelectorAll('.cat-pill-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          elements.homeCategoryPills.querySelectorAll('.cat-pill-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const catId = btn.getAttribute('data-cat');
+          state.selectedCategory = catId;
+          state.visibleCount = 8;
+          renderCatalog();
+        });
       });
     }
 
     if (elements.footerToggleWholesale) {
       elements.footerToggleWholesale.addEventListener('click', (e) => {
         e.preventDefault();
-        setPricingMode(state.pricingMode === 'retail' ? 'wholesale' : 'retail');
+        openRetailStoreModal();
       });
     }
 
@@ -1724,6 +1884,16 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         if (elements.productsGrid && !elements.pdpTitle) {
           renderCatalog();
+        }
+      });
+
+      elements.globalSearch.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && elements.productsGrid && !elements.pdpTitle) {
+          const catalogSec = document.getElementById('catalog-section');
+          if (catalogSec) {
+            e.preventDefault();
+            catalogSec.scrollIntoView({ behavior: 'smooth' });
+          }
         }
       });
     }
@@ -1948,16 +2118,35 @@ document.addEventListener('DOMContentLoaded', () => {
     // Mobile Hamburger Menu
     if (elements.mobileMenuBtn && elements.secondaryNav) {
       elements.mobileMenuBtn.addEventListener('click', () => {
-        elements.secondaryNav.classList.toggle('mobile-active');
+        const isOpen = elements.secondaryNav.classList.toggle('mobile-active');
+        elements.mobileMenuBtn.classList.toggle('active', isOpen);
+        elements.mobileMenuBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      });
+
+      // Auto-close mobile menu when clicking any nav link
+      elements.secondaryNav.querySelectorAll('.nav-links a').forEach(link => {
+        link.addEventListener('click', () => {
+          elements.secondaryNav.classList.remove('mobile-active');
+          elements.mobileMenuBtn.classList.remove('active');
+          elements.mobileMenuBtn.setAttribute('aria-expanded', 'false');
+        });
       });
     }
 
-    // Keyboard ESC to close modals
+    // Keyboard ESC to close modals & drawers
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         closeQuickViewModal();
         closeRfqModal();
+        closeRetailStoreModal();
         toggleCartDrawer(false);
+        if (elements.secondaryNav) {
+          elements.secondaryNav.classList.remove('mobile-active');
+        }
+        if (elements.mobileMenuBtn) {
+          elements.mobileMenuBtn.classList.remove('active');
+          elements.mobileMenuBtn.setAttribute('aria-expanded', 'false');
+        }
         if (elements.mobileFilterBackdrop) {
           elements.mobileFilterBackdrop.classList.remove('active');
         }

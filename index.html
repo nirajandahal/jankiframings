@@ -7,21 +7,21 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=8.0">
 </head>
 <body>
-  <!-- Top Announcement Bar -->
-  <aside class="announcement-bar" aria-label="Store Announcement">
+  <!-- Top Announcement Bar (Wholesale Focused) -->
+  <aside class="announcement-bar" aria-label="Wholesale Announcement">
     <div class="container announcement-inner">
       <div class="announcement-text">
-        <span class="badge-pill teal">B2B & Retail</span>
-        <span>Factory Direct Framing Works • Specializing in <strong>Hindu God Pooja Frames</strong>, Wedding & Corporate Orders • Pan-India Transport</span>
+        <span class="badge-pill gold">Wholesale & Retail</span>
+        <span>Factory-Direct Framing Supply &bull; <strong>Hindu God Frames</strong>, Wedding, Corporate &amp; Raw Materials</span>
       </div>
       <div class="announcement-actions">
         <a href="https://wa.me/919876543210" target="_blank" class="whatsapp-link" rel="noopener">
           <span>💬 WhatsApp Wholesale: +91 98765 43210</span>
         </a>
-        <button id="open-rfq-top-btn" class="text-link">Request Bulk Price List</button>
+        <button id="open-rfq-top-btn" class="text-link">Get Bulk Price List</button>
       </div>
     </div>
   </aside>
@@ -30,9 +30,9 @@
   <header class="site-header" id="site-header">
     <div class="container header-content">
       <!-- Logo & Brand: Janki Framings -->
-      <a href="#hero" class="brand-logo" aria-label="Janki Framings Home">
+      <a href="index.html" class="brand-logo" aria-label="Janki Framings Home">
         <div class="logo-mark">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
             <rect x="7" y="7" width="10" height="10" rx="1" ry="1"></rect>
             <circle cx="12" cy="12" r="2" fill="currentColor"></circle>
@@ -40,7 +40,7 @@
         </div>
         <div class="brand-text">
           <span class="brand-name">Janki <span>Framings</span></span>
-          <span class="brand-tagline">Devotional • Wedding • Corporate • Wholesale</span>
+          <span class="brand-tagline">Wholesale Framing Factory</span>
         </div>
       </a>
 
@@ -53,40 +53,35 @@
         <input 
           type="search" 
           id="global-search" 
-          placeholder="Search God frames, wedding portraits, certificates, mouldings..." 
+          placeholder="Search God frames, wedding, sizes..." 
           aria-label="Search catalog"
         />
         <button id="clear-search-btn" class="clear-search hidden" aria-label="Clear search">&times;</button>
       </div>
 
-      <!-- Customer Mode Selector (Retail vs Wholesale Switcher) -->
-      <div class="mode-switcher-container">
-        <label class="mode-label" for="wholesale-toggle">
-          <span class="mode-title">Mode:</span>
-          <div class="toggle-control">
-            <span class="mode-opt active" id="opt-retail">Retail</span>
-            <div class="switch">
-              <input type="checkbox" id="wholesale-toggle" aria-label="Toggle Wholesale Mode">
-              <span class="slider round"></span>
-            </div>
-            <span class="mode-opt" id="opt-wholesale">Wholesale / B2B</span>
-          </div>
-        </label>
+      <!-- Simple Two-Button Buying Mode Selector (Wholesale First) -->
+      <div class="mode-switcher-container" role="group" aria-label="Select Buying Mode">
+        <button type="button" class="mode-btn active" id="mode-btn-wholesale" data-mode="wholesale">
+          📦 Wholesale (Bulk)
+        </button>
+        <button type="button" class="mode-btn" id="mode-btn-retail" data-mode="retail">
+          🏬 Retail (In Store)
+        </button>
       </div>
 
-      <!-- Action items: Quote Drawer / Cart -->
+      <!-- Action items: Inquiry List & Mobile Menu -->
       <div class="header-actions">
-        <button id="cart-drawer-toggle" class="btn-icon-count" aria-label="View Order or Quote List">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button id="cart-drawer-toggle" class="btn-icon-count" aria-label="View Selected Items List">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
             <line x1="3" y1="6" x2="21" y2="6"></line>
             <path d="M16 10a4 4 0 0 1-8 0"></path>
           </svg>
           <span class="count-badge" id="cart-item-count">0</span>
-          <span class="action-label" id="cart-label">Order / Quote</span>
+          <span class="action-label" id="cart-label">My List</span>
         </button>
 
-        <button id="mobile-menu-btn" class="mobile-menu-toggle" aria-label="Open mobile navigation">
+        <button id="mobile-menu-btn" class="mobile-menu-toggle" aria-label="Open menu">
           <span class="bar"></span>
           <span class="bar"></span>
           <span class="bar"></span>
@@ -94,135 +89,102 @@
       </div>
     </div>
 
-    <!-- Secondary Navigation Links Bar -->
+    <!-- Clean Secondary Navigation Bar -->
     <nav class="secondary-nav" id="secondary-nav" aria-label="Main Navigation">
       <div class="container nav-links-container">
         <ul class="nav-links">
           <li><a href="index.html" class="active">Home</a></li>
-          <li><a href="categories.html">Photo Categories</a></li>
-          <li><a href="products.html?sort=bestseller">Most Sold</a></li>
-          <li><a href="products.html">All Products Catalog</a></li>
-          <li><a href="#wholesale-info-section">Wholesale B2B Supply</a></li>
-          <li><a href="products.html?category=mouldings">Raw Mouldings & Glass</a></li>
+          <li><a href="categories.html">Categories</a></li>
+          <li><a href="products.html">All Products</a></li>
+          <li><a href="products.html?sort=bestseller">Best Sellers</a></li>
+          <li><a href="products.html?category=mouldings">Raw Materials</a></li>
         </ul>
-        <div class="wholesale-perk-hint">
-          <span class="icon">📦</span>
-          <span>Wholesale Minimum: <strong>1 Master Carton or Bundle</strong></span>
-        </div>
+        <a href="https://wa.me/919876543210" target="_blank" rel="noopener" class="wholesale-perk-hint">
+          <span>📞 Wholesale Order Desk: <strong>+91 98765 43210</strong></span>
+        </a>
       </div>
     </nav>
   </header>
 
   <main>
-    <!-- Hero / Banner Section -->
+    <!-- Hero / Banner Section (Wholesale First, Simple & Clear) -->
     <section class="hero-banner" id="hero">
       <div class="hero-overlay"></div>
       <div class="container hero-container">
         <div class="hero-content">
           <div class="hero-badge">
             <span class="dot"></span>
-            Direct Manufacturer & Master Framing Workshop
+            Direct Wholesale Framing Factory &amp; Supplier
           </div>
           <h1 class="hero-title">
-            Devotional Hindu God Frames, <span>Wedding Memories</span> & Corporate Supply
+            Wholesale Photo Frames &amp; <span>Hindu God Mandir Art</span>
           </h1>
           <p class="hero-description">
-            Serving temple gift shops, wedding photo studios, corporate offices, and individual homes across India. 
-            Choose from sacred 24K gold foil deities, royal bridal canvases, corporate award frames, or raw moulding sticks in bulk.
+            Factory carton rates for frame shops, temple gift stores, and photo studios &mdash; plus single pieces for home &amp; office. Ready stock across India.
           </p>
           <div class="hero-actions">
-            <a href="products.html" class="btn btn-primary">Browse All Products</a>
-            <button id="hero-rfq-btn" class="btn btn-gold">Wholesale Dealership / Bulk Inquiry</button>
+            <a href="products.html" class="btn btn-gold">Browse Wholesale Catalog</a>
+            <button id="hero-rfq-btn" class="btn btn-outline-white">Request Bulk Price List</button>
           </div>
           
-          <div class="hero-stats">
-            <div class="stat-item">
-              <span class="stat-number">1,200+</span>
-              <span class="stat-label">God & Mandir Designs</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-number">45%</span>
-              <span class="stat-label">Bulk Wholesale Margin</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-number">24 Hr</span>
-              <span class="stat-label">Fast Dispatch Across India</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-number">100%</span>
-              <span class="stat-label">Termite-Free Seasoned Timber</span>
-            </div>
+          <div class="hero-simple-points">
+            <span>✓ Save up to 45% on Bulk Cartons</span>
+            <span>✓ 1,200+ Designs Ready</span>
+            <span>✓ Safe Pan-India Transport</span>
           </div>
         </div>
         
         <div class="hero-card-preview">
-          <div class="hero-floating-card">
+          <a href="product-detail.html?id=god-001" class="hero-floating-card">
             <img 
-              src="https://images.unsplash.com/photo-1582561424760-0321d75e81fa?w=300&auto=format&fit=crop&q=80" 
+              src="https://images.unsplash.com/photo-1582561424760-0321d75e81fa?w=400&auto=format&fit=crop&q=80" 
               alt="Shree Ram Darbar 24K Gold Foil Frame" 
               class="hero-thumb-img"
             />
-            <div>
-              <span class="badge-tag">Top Mandir Seller</span>
-              <h4>Shree Ram Darbar Gold Foil Frame</h4>
-              <p>24K Foil Relief • Antique Carved Gold Moulding</p>
+            <div class="hero-card-info">
+              <span class="badge-tag">Wholesale Top Seller</span>
+              <h4>Shree Ram Darbar 24K Gold Foil Frame</h4>
+              <p>18&quot; &times; 24&quot; &bull; Teakwood &amp; 24K Gold Foil</p>
               <div class="card-price-row">
-                <span class="price-strike">₹2,850 Retail</span>
-                <span class="price-highlight">₹1,550 Bulk</span>
+                <span class="price-highlight">₹1,550 / pc</span>
+                <span class="price-strike">Retail ₹2,850</span>
               </div>
+              <div class="hero-card-moq">📦 Min. Order: 5 pcs &bull; Tap to view &rarr;</div>
             </div>
-          </div>
-
-          <div class="hero-floating-card">
-            <img 
-              src="https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=300&auto=format&fit=crop&q=80" 
-              alt="Royal Indian Wedding Couple Frame" 
-              class="hero-thumb-img"
-            />
-            <div>
-              <span class="badge-tag teal">Wedding Studios</span>
-              <h4>Royal Indian Bridal & Couple Canvas</h4>
-              <p>Double French Ivory Matting & 70mm Carved Border</p>
-              <div class="card-price-row">
-                <span class="price-strike">₹4,200 Retail</span>
-                <span class="price-highlight">₹2,350 Studio Rate</span>
-              </div>
-            </div>
-          </div>
+          </a>
         </div>
       </div>
     </section>
 
-    <!-- Audience Mode Explainer Banner -->
+    <!-- Simple Mode Status Strip -->
     <section class="mode-explainer" id="mode-explainer">
       <div class="container mode-explainer-inner">
-        <div class="mode-pill retail-pill" id="pill-retail-view">
-          <div class="mode-pill-icon">🎨</div>
+        <div class="mode-pill" id="pill-retail-view">
+          <div class="mode-pill-icon">📦</div>
           <div>
-            <strong>Retail & Studio Mode Active</strong>
-            <p>Single-item pricing without Minimum Order Quantities (MOQ). Ideal for home pooja mandirs, wedding gifts, and personal art.</p>
+            <strong>Showing Wholesale Rates (Shops &amp; Bulk Buyers)</strong>
+            <p>Factory carton &amp; moulding bundle prices active. GST bill &amp; Pan-India transport available.</p>
           </div>
         </div>
         <div class="mode-action-call">
-          <span>Are you a shopkeeper, temple gift stall owner, or photo studio?</span>
-          <button id="switch-to-wholesale-btn" class="btn btn-outline-sm">Switch to Wholesale / Bulk Pricing &rarr;</button>
+          <span id="mode-call-prompt">Buying single pieces for home or personal use?</span>
+          <button id="switch-to-wholesale-btn" class="btn btn-outline-sm">🏬 Visit Store for Retail (Map &amp; Phone)</button>
         </div>
       </div>
     </section>
 
-    <!-- Category Browse Section (Realistic Photos for Indian Market) -->
+    <!-- Category Browse Section (Realistic Visual Cards) -->
     <section class="section categories-section" id="categories-section">
       <div class="container">
         <div class="section-header">
           <div class="header-left">
-            <span class="section-eyebrow">Real Visual Catalog</span>
-            <h2 class="section-title">Shop by Framing Category</h2>
+            <h2 class="section-title">Browse by Category</h2>
             <p class="section-subtitle">
-              Authentic photos of what we craft daily at Janki Framings — from divine deities to royal weddings, corporate honours, and workshop mouldings.
+              Tap any category to see photos, sizes, and wholesale or single-piece prices.
             </p>
           </div>
           <div class="header-right">
-            <a href="categories.html" class="btn btn-outline" id="view-all-cats-btn">Explore All 7 Categories Directory &rarr;</a>
+            <a href="categories.html" class="btn btn-outline" id="view-all-cats-btn">All Categories &rarr;</a>
           </div>
         </div>
 
@@ -235,17 +197,16 @@
       <div class="container">
         <div class="section-header">
           <div class="header-left">
-            <span class="section-eyebrow">Customer Favorites</span>
-            <h2 class="section-title">Most Sold Products</h2>
-            <p class="section-subtitle">Highest volume frames chosen by temple stalls, wedding photographers, gift shops, and retail buyers.</p>
+            <h2 class="section-title">Most Sold Items</h2>
+            <p class="section-subtitle">Fast-moving frames ordered daily by shops, temple stalls, and studios.</p>
           </div>
           <div class="bestseller-filters">
-            <button class="bestseller-tab active" data-filter="all">All Top Sellers</button>
-            <button class="bestseller-tab" data-filter="god-frames">🕉️ Hindu God Frames</button>
-            <button class="bestseller-tab" data-filter="marriage">💍 Wedding & Couple</button>
-            <button class="bestseller-tab" data-filter="corporate">🏢 Corporate Certificates</button>
-            <button class="bestseller-tab" data-filter="bulk-cartons">📦 Retailer Cartons</button>
-            <button class="bestseller-tab" data-filter="materials">🪵 Mouldings & Hardware</button>
+            <button class="bestseller-tab active" data-filter="all">All</button>
+            <button class="bestseller-tab" data-filter="god-frames">🕉️ God Frames</button>
+            <button class="bestseller-tab" data-filter="marriage">💍 Wedding</button>
+            <button class="bestseller-tab" data-filter="corporate">🏢 Corporate</button>
+            <button class="bestseller-tab" data-filter="bulk-cartons">📦 Bulk Cartons</button>
+            <button class="bestseller-tab" data-filter="materials">🪵 Materials</button>
           </div>
         </div>
 
@@ -253,241 +214,98 @@
       </div>
     </section>
 
-    <!-- Wholesale & Retail Dual Benefit Banner -->
-    <section class="dual-service-banner" id="wholesale-info-section">
-      <div class="container">
-        <div class="dual-service-grid">
-          <div class="service-column retail-col">
-            <div class="service-badge">For Home & Individuals</div>
-            <h3>Pooja Mandir & Custom Family Framing</h3>
-            <ul class="feature-bullets">
-              <li>🕉️ Sacred Hindu Deities: Ram Darbar, Radha Krishna, Balaji, Shiva, Lakshmi Ganesha</li>
-              <li>💍 Grand Royal Indian Wedding portrait framing & LED backlit canvases</li>
-              <li>✨ Custom mat cutting, anti-reflective glass & moisture-proof sealing</li>
-              <li>📦 Safe wooden crate packing for zero-breakage home delivery</li>
-            </ul>
-            <a href="#catalog-section" class="btn btn-outline" onclick="setMode('retail')">Shop Single Frames</a>
-          </div>
-          
-          <div class="service-column wholesale-col">
-            <div class="service-badge gold">For Retailers & Frame Workshops</div>
-            <h3>Wholesale Master Cartons & Mouldings</h3>
-            <ul class="feature-bullets">
-              <li>📦 Factory master cartons of 12, 24, 40 & 50 frames with barcode labels</li>
-              <li>🪵 Synthetic PS Gold moulding bars (bundles of 10 × 9.5 ft)</li>
-              <li>💰 High retailer margins: Up to 45% discount off retail MSRP</li>
-              <li>🚚 Reliable transport logistics & GST tax invoices for business accounts</li>
-            </ul>
-            <button class="btn btn-gold" id="open-rfq-banner-btn">Get Wholesale Dealer Catalog</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Main Product Listing Catalog Section -->
+    <!-- Simple Product Listing Section (Clean Pills + Grid, No Confusing Sidebar) -->
     <section class="section catalog-section" id="catalog-section">
       <div class="container">
         <div class="section-header">
           <div class="header-left">
-            <span class="section-eyebrow">Factory Inventory</span>
-            <h2 class="section-title">Complete Framing Catalog</h2>
-            <p class="section-subtitle" id="catalog-subtitle">Showing all available frames, photo styles, and bulk cartons.</p>
+            <h2 class="section-title">Product Listing</h2>
+            <p class="section-subtitle" id="catalog-subtitle">Showing Wholesale Carton Rates across all framing items.</p>
           </div>
-          <div class="catalog-status-indicator">
-            <span class="status-dot"></span>
-            <span id="product-count-badge">Loading items...</span>
+          <div class="sort-and-view">
+            <label for="sort-select" class="sort-label">Sort:</label>
+            <select id="sort-select" class="custom-select">
+              <option value="featured">Popular First</option>
+              <option value="bestseller">Most Sold</option>
+              <option value="price-low">Price: Low to High</option>
+              <option value="price-high">Price: High to Low</option>
+            </select>
           </div>
         </div>
 
-        <div class="catalog-layout">
-          <!-- Sidebar Filters -->
-          <aside class="catalog-sidebar" id="catalog-sidebar">
-            <div class="sidebar-header">
-              <h3>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                  <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
-                </svg>
-                Filter Catalog
-              </h3>
-              <button id="reset-filters-btn" class="reset-link" title="Reset all applied filters">Reset All</button>
-            </div>
+        <!-- Simple Category Pills -->
+        <div class="home-category-pills" id="home-category-pills" role="tablist" aria-label="Quick category filter">
+          <button type="button" class="cat-pill-btn active" data-cat="all">All Items</button>
+          <button type="button" class="cat-pill-btn" data-cat="hindu-gods">🕉️ Hindu God Frames</button>
+          <button type="button" class="cat-pill-btn" data-cat="wedding-marriage">💍 Wedding Photos</button>
+          <button type="button" class="cat-pill-btn" data-cat="corporate-framing">🏢 Corporate &amp; Degrees</button>
+          <button type="button" class="cat-pill-btn" data-cat="bulk-retail-cartons">📦 Bulk Cartons</button>
+          <button type="button" class="cat-pill-btn" data-cat="family-personal">👨‍👩‍👧 Family Collages</button>
+          <button type="button" class="cat-pill-btn" data-cat="mouldings">🪵 Raw Mouldings</button>
+          <button type="button" class="cat-pill-btn" data-cat="framing-materials">🔩 Glass &amp; Hardware</button>
+        </div>
 
-            <!-- Audience Filter -->
-            <div class="filter-group">
-              <h4 class="filter-heading">Order Type / Audience</h4>
-              <div class="filter-options">
-                <label class="filter-checkbox">
-                  <input type="checkbox" name="targetAudience" value="retail" checked>
-                  <span>Retail / Single Pieces</span>
-                </label>
-                <label class="filter-checkbox">
-                  <input type="checkbox" name="targetAudience" value="wholesale" checked>
-                  <span>Wholesale Cartons & Bundles</span>
-                </label>
-                <label class="filter-checkbox">
-                  <input type="checkbox" name="targetAudience" value="materials" checked>
-                  <span>Workshop Raw Materials</span>
-                </label>
-              </div>
-            </div>
+        <!-- Product Grid -->
+        <div class="products-grid" id="products-grid"></div>
 
-            <!-- Category Filter -->
-            <div class="filter-group">
-              <h4 class="filter-heading">Category</h4>
-              <div class="filter-options" id="category-filter-list"></div>
-            </div>
+        <!-- Empty State -->
+        <div class="empty-state hidden" id="empty-state">
+          <div class="empty-icon">🔍</div>
+          <h3>No matching products found</h3>
+          <p>Try searching with simple words like &quot;Ram&quot;, &quot;Wedding&quot;, &quot;A4&quot;, or &quot;Gold&quot;.</p>
+          <button class="btn btn-primary" id="empty-reset-btn">Show All Products</button>
+        </div>
 
-            <!-- Material Filter -->
-            <div class="filter-group">
-              <h4 class="filter-heading">Frame Profile Material</h4>
-              <div class="filter-options" id="material-filter-list"></div>
-            </div>
-
-            <!-- Color / Finish Filter -->
-            <div class="filter-group">
-              <h4 class="filter-heading">Finish / Tone</h4>
-              <div class="filter-options" id="finish-filter-list"></div>
-            </div>
-
-            <!-- Price Range Filter in INR -->
-            <div class="filter-group">
-              <div class="filter-title-row">
-                <h4 class="filter-heading">Max Price</h4>
-                <span class="price-val" id="current-price-val">Up to ₹6,000</span>
-              </div>
-              <div class="price-slider-wrap">
-                <input type="range" id="price-range-slider" min="60" max="6000" step="50" value="6000">
-                <div class="price-range-labels">
-                  <span>₹60</span>
-                  <span id="price-mode-indicator">Retail MRP</span>
-                  <span>₹6,000+</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Wholesale Perks Banner in Sidebar -->
-            <div class="sidebar-promo">
-              <h4>Temple Town & Gift Shop Orders</h4>
-              <p>Special container and truckload dispatches for bulk festival stock.</p>
-              <button class="btn btn-outline-sm btn-full" id="sidebar-rfq-btn">Request Bulk Transport Quote</button>
-            </div>
-          </aside>
-
-          <!-- Main Product Grid & Controls -->
-          <div class="catalog-main">
-            <!-- Toolbar -->
-            <div class="catalog-toolbar">
-              <div class="active-tags-container" id="active-tags-container">
-                <span class="tags-label">Active:</span>
-                <div class="tags-wrapper" id="tags-wrapper"></div>
-              </div>
-
-              <div class="sort-and-view">
-                <label for="sort-select" class="sort-label">Sort by:</label>
-                <select id="sort-select" class="custom-select">
-                  <option value="featured">Featured & Bestsellers</option>
-                  <option value="price-low">Price: Low to High</option>
-                  <option value="price-high">Price: High to Low</option>
-                  <option value="name-asc">Name: A to Z</option>
-                  <option value="rating">Highest Rated</option>
-                </select>
-
-                <div class="view-toggles" aria-label="Layout view">
-                  <button class="view-btn active" id="view-grid-btn" title="Grid View" aria-label="Grid View">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <rect x="3" y="3" width="7" height="7"></rect>
-                      <rect x="14" y="3" width="7" height="7"></rect>
-                      <rect x="14" y="14" width="7" height="7"></rect>
-                      <rect x="3" y="14" width="7" height="7"></rect>
-                    </svg>
-                  </button>
-                  <button class="view-btn" id="view-list-btn" title="List View" aria-label="List View">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <line x1="8" y1="6" x2="21" y2="6"></line>
-                      <line x1="8" y1="12" x2="21" y2="12"></line>
-                      <line x1="8" y1="18" x2="21" y2="18"></line>
-                      <line x1="3" y1="6" x2="3.01" y2="6"></line>
-                      <line x1="3" y1="12" x2="3.01" y2="12"></line>
-                      <line x1="3" y1="18" x2="3.01" y2="18"></line>
-                    </svg>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Product Grid -->
-            <div class="products-grid" id="products-grid"></div>
-
-            <!-- Empty State -->
-            <div class="empty-state hidden" id="empty-state">
-              <div class="empty-icon">🔍</div>
-              <h3>No matching framing products found</h3>
-              <p>Try searching with different keywords like "Ram", "Wedding", "A4", "Moulding", or "Gold".</p>
-              <button class="btn btn-primary" id="empty-reset-btn">Reset All Filters</button>
-            </div>
-
-            <!-- Pagination Bar -->
-            <div class="pagination-bar" id="pagination-bar">
-              <span class="pagination-info" id="pagination-info">Showing 12 of 20 products</span>
-              <button class="btn btn-outline" id="load-more-btn">Load All Products</button>
-            </div>
+        <!-- Simple Footer Action Bar -->
+        <div class="pagination-bar" id="pagination-bar">
+          <span class="pagination-info" id="pagination-info">Showing 8 of 20 products</span>
+          <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+            <button class="btn btn-outline" id="load-more-btn">Show More Here</button>
+            <a href="products.html" class="btn btn-primary">Open Full Catalog &rarr;</a>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Framing Materials & Workshop Guide -->
-    <section class="section materials-guide-section" id="materials-guide-section">
+    <!-- Simple Wholesale & Retail Ordering Help Section -->
+    <section class="simple-business-section" id="wholesale-info-section">
       <div class="container">
         <div class="section-header">
           <div class="header-left">
-            <span class="section-eyebrow">Workshop & Master Framers</span>
-            <h2 class="section-title">Raw Moulding Bars, Glass & Hardware</h2>
-            <p class="section-subtitle">We supply local picture framing workshops with wholesale bundles of gold moulding sticks, float glass crates, and hardware.</p>
+            <h2 class="section-title">How We Supply Your Business</h2>
+            <p class="section-subtitle">Simple ordering on website, WhatsApp, or phone call — whatever is easiest for you.</p>
           </div>
         </div>
 
-        <div class="materials-showcase-grid">
-          <div class="mat-card">
-            <div class="mat-img-preview">
-              <img src="https://images.unsplash.com/photo-1516455590571-18256e5bb9ff?w=500&auto=format&fit=crop&q=80" alt="Synthetic PS Gold Moulding Sticks" />
-            </div>
-            <h3>Synthetic PS & Wood Moulding Bars</h3>
-            <p>Antiqued gold, teak wood, and glossy temple patterns. Manufactured from high-density polystyrene with zero chipping on mitre cuts.</p>
-            <ul class="spec-list">
-              <li>Standard bundle of 10 bars (approx 95 linear feet)</li>
-              <li>Widths from 20mm up to 80mm grand profiles</li>
-              <li>Ready for chopper or circular mitre saws</li>
-            </ul>
-            <button class="btn btn-text" onclick="filterByCategory('mouldings')">View Moulding Bundles &rarr;</button>
+        <div class="perks-3col">
+          <div class="perk-box">
+            <div class="perk-box-icon">📦</div>
+            <h4>1. Wholesale Cartons for Shops</h4>
+            <p>Ready-to-sell master cartons of 12, 24 &amp; 40 frames with up to 45% margin and proper GST tax billing.</p>
           </div>
-
-          <div class="mat-card">
-            <div class="mat-img-preview">
-              <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=500&auto=format&fit=crop&q=80" alt="Float Glass & Mountboards" />
-            </div>
-            <h3>2mm Float Glass & Velvet Mounts</h3>
-            <p>Bubble-free washed 2mm sheet glass pre-cut to standard framing sizes (8x10, 12x18, 16x20) and rich royal velvet mats for mandir art.</p>
-            <ul class="spec-list">
-              <li>Wooden crate distribution with paper interleaving</li>
-              <li>Red & maroon velvet mountboards for Balaji & God frames</li>
-              <li>Moisture-barrier hardboard backing</li>
-            </ul>
-            <button class="btn btn-text" onclick="filterByCategory('framing-materials')">View Glass & Mounts &rarr;</button>
+          <div class="perk-box">
+            <div class="perk-box-icon">🪵</div>
+            <h4>2. Raw Mouldings &amp; Glass</h4>
+            <p>Bundles of 10 PS gold/teak sticks (9.5 ft), float glass crates, velvet mountboards, and workshop hardware.</p>
           </div>
+          <div class="perk-box">
+            <div class="perk-box-icon">🏬</div>
+            <h4>3. Single Pieces in Store</h4>
+            <p>Need just 1 frame for home pooja mandir, marriage gift, or office? Visit our showroom directly for retail purchases.</p>
+            <button type="button" class="btn btn-outline-sm open-retail-store-btn" style="margin-top: 0.75rem;">📍 Store Map &amp; Phone</button>
+          </div>
+        </div>
 
-          <div class="mat-card">
-            <div class="mat-img-preview">
-              <img src="https://images.unsplash.com/photo-1581244277943-fe4a9c777189?w=500&auto=format&fit=crop&q=80" alt="Framing Hardware" />
+        <div class="wholesale-banner" style="margin-top: 2.5rem;">
+          <div class="wholesale-banner-content">
+            <h3>Want Our Wholesale Rate Sheet Directly on WhatsApp?</h3>
+            <p>Send your shop name and city — our team will reply with complete photo catalog and carton prices.</p>
+            <div class="wholesale-banner-actions">
+              <a href="https://wa.me/919876543210" target="_blank" class="btn btn-gold" rel="noopener">
+                💬 WhatsApp Us: +91 98765 43210
+              </a>
+              <button class="btn btn-outline-white" id="open-rfq-banner-btn">Request Price List Form</button>
             </div>
-            <h3>Workshop Hardware & Flexipoints</h3>
-            <p>Industrial boxes of 5,000 black bendable flexipoint tabs, heavy-duty brass-plated D-rings, nylon coated hanging wire, and corner brackets.</p>
-            <ul class="spec-list">
-              <li>Standard 15mm flexible tabs for pneumatic drivers</li>
-              <li>Dual-screw D-rings supporting up to 25 kg frames</li>
-              <li>Corner joiners & v-nails</li>
-            </ul>
-            <button class="btn btn-text" onclick="filterByCategory('framing-materials')">View Workshop Hardware &rarr;</button>
           </div>
         </div>
       </div>
@@ -656,7 +474,7 @@
         <h4>Wholesale & B2B Supply</h4>
         <ul>
           <li><a href="#wholesale-info-section">Wholesale Partnership</a></li>
-          <li><a href="#mode-explainer" id="footer-toggle-wholesale">Toggle Wholesale / Retail Mode</a></li>
+          <li><a href="#retail-store-modal" id="footer-toggle-wholesale">Retail Showroom (Map &amp; Phone)</a></li>
           <li><a href="#rfq-modal" class="open-rfq-link">Request Factory Price List</a></li>
           <li><a href="products.html?audience=wholesale">Volume Carton Catalog</a></li>
           <li><a href="products.html?category=mouldings">Moulding Bundle Distributor</a></li>
@@ -688,7 +506,7 @@
   <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
   <!-- Scripts -->
-  <script src="js/products.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/products.js?v=8.0"></script>
+  <script src="js/app.js?v=8.0"></script>
 </body>
 </html>
