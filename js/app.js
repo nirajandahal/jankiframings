@@ -1711,8 +1711,18 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // =========================================================================
-  // Retail Visit-Store Modal (Map & Phone Number)
+  // Retail Visit-Store Modal (Map, Phone & Callback Lead Form)
   // =========================================================================
+  function saveLeadToStorage(lead) {
+    try {
+      const existing = JSON.parse(localStorage.getItem('janki_retail_leads') || '[]');
+      existing.push(lead);
+      localStorage.setItem('janki_retail_leads', JSON.stringify(existing));
+    } catch (e) {
+      console.warn('Could not save lead locally', e);
+    }
+  }
+
   function ensureRetailStoreModal() {
     let modal = document.getElementById('retail-store-modal');
     if (modal) return modal;
@@ -1731,7 +1741,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="retail-store-header">
             <span class="badge-pill gold">Retail Showroom</span>
             <h2 id="retail-store-title">Visit Our Store for Retail Transactions</h2>
-            <p>Online ordering is reserved for wholesale bulk buyers. For single-piece retail frames, pooja mandirs, and custom family framing, please visit or call our showroom.</p>
+            <p>Online ordering is reserved for wholesale bulk buyers. For single-piece retail frames, pooja mandirs, and custom family framing, visit our showroom or leave your phone number for a quick call back.</p>
           </div>
 
           <div class="store-contact-grid">
@@ -1748,6 +1758,28 @@ document.addEventListener('DOMContentLoaded', () => {
                 Plot 42-B, Industrial Estate,<br>
                 Main Market Road, New Delhi, India
               </div>
+            </div>
+          </div>
+
+          <!-- Retail Callback Lead Form -->
+          <div class="retail-lead-box" id="retail-lead-box">
+            <h3 class="retail-lead-title">📲 Want Us to Call You Back?</h3>
+            <form id="retail-lead-form" class="retail-lead-form">
+              <div class="retail-lead-fields">
+                <input type="text" id="retail-lead-name" placeholder="Your Name" aria-label="Your Name" required />
+                <input type="tel" id="retail-lead-phone" placeholder="Mobile / WhatsApp No. *" aria-label="Mobile or WhatsApp Number" required minlength="10" />
+              </div>
+              <div class="retail-lead-submit-row">
+                <input type="text" id="retail-lead-note" placeholder="Frame needed? e.g. Ram Darbar 12x18 (Optional)" aria-label="Frame requirement note" />
+                <button type="submit" class="btn btn-primary">Request Call Back</button>
+              </div>
+              <p class="lead-consent-note">
+                By submitting, you agree to receive a call from Janki Framings per our <a href="privacy-policy.html">Privacy Policy</a>.
+              </p>
+            </form>
+            <div class="retail-lead-success hidden" id="retail-lead-success">
+              <strong>✓ Request Received!</strong>
+              <span id="retail-lead-success-msg">We will call you shortly regarding your retail requirement.</span>
             </div>
           </div>
 
@@ -1778,17 +1810,55 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const closeBtn = modal.querySelector('#retail-store-close-btn');
     const doneBtn = modal.querySelector('#retail-store-done-btn');
+    const leadForm = modal.querySelector('#retail-lead-form');
+    const leadSuccess = modal.querySelector('#retail-lead-success');
+    const leadSuccessMsg = modal.querySelector('#retail-lead-success-msg');
+
     if (closeBtn) closeBtn.addEventListener('click', closeRetailStoreModal);
     if (doneBtn) doneBtn.addEventListener('click', closeRetailStoreModal);
     modal.addEventListener('click', (e) => {
       if (e.target === modal) closeRetailStoreModal();
     });
 
+    if (leadForm) {
+      leadForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = (modal.querySelector('#retail-lead-name')?.value || '').trim();
+        const phone = (modal.querySelector('#retail-lead-phone')?.value || '').trim();
+        const note = (modal.querySelector('#retail-lead-note')?.value || '').trim();
+        const digits = phone.replace(/\D/g, '');
+        if (digits.length < 10) {
+          showToast('⚠️ Please enter a valid 10-digit mobile number.');
+          return;
+        }
+        saveLeadToStorage({
+          name,
+          phone,
+          note,
+          source: 'retail-showroom-modal',
+          createdAt: new Date().toISOString()
+        });
+        leadForm.classList.add('hidden');
+        if (leadSuccess && leadSuccessMsg) {
+          leadSuccessMsg.textContent = `Thank you${name ? ', ' + name : ''}! Our showroom desk will call ${phone} shortly.`;
+          leadSuccess.classList.remove('hidden');
+        }
+        showToast('📞 Call back request saved! We will call you soon.');
+      });
+    }
+
     return modal;
   }
 
   function openRetailStoreModal() {
     const modal = ensureRetailStoreModal();
+    const leadForm = modal.querySelector('#retail-lead-form');
+    const leadSuccess = modal.querySelector('#retail-lead-success');
+    if (leadForm) {
+      leadForm.reset();
+      leadForm.classList.remove('hidden');
+    }
+    if (leadSuccess) leadSuccess.classList.add('hidden');
     modal.classList.remove('hidden');
     document.body.style.overflow = 'hidden';
   }
@@ -1799,6 +1869,300 @@ document.addEventListener('DOMContentLoaded', () => {
     modal.classList.add('hidden');
     document.body.style.overflow = '';
   }
+
+  // =========================================================================
+  // Dealer Login & Registration (Shared by Modal & login.html)
+  // =========================================================================
+  function getDealerSession() {
+    try {
+      const raw = localStorage.getItem('janki_dealer_session');
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function saveDealerSession(dealer) {
+    try {
+      localStorage.setItem('janki_dealer_session', JSON.stringify(dealer));
+    } catch (e) {
+      console.warn('Could not save dealer session', e);
+    }
+    updateAuthButtonsUI();
+  }
+
+  function logoutDealer() {
+    localStorage.removeItem('janki_dealer_session');
+    updateAuthButtonsUI();
+    showToast('Signed out of dealer account');
+  }
+
+  function updateAuthButtonsUI() {
+    const session = getDealerSession();
+    document.querySelectorAll('.auth-trigger-label').forEach(el => {
+      el.textContent = session ? `👤 ${session.shopName || session.name}` : 'Dealer Login';
+    });
+  }
+
+  function bindAuthTabsAndForms(rootEl, onAuthDone) {
+    if (!rootEl) return;
+    const tabBtns = rootEl.querySelectorAll('[data-auth-tab]');
+    const loginPanel = rootEl.querySelector('.auth-panel-login');
+    const regPanel = rootEl.querySelector('.auth-panel-register');
+    const accountPanel = rootEl.querySelector('.auth-panel-signedin');
+
+    const switchTab = (tab) => {
+      tabBtns.forEach(b => b.classList.toggle('active', b.getAttribute('data-auth-tab') === tab));
+      if (loginPanel) loginPanel.classList.toggle('hidden', tab !== 'login');
+      if (regPanel) regPanel.classList.toggle('hidden', tab !== 'register');
+    };
+
+    const syncSessionState = () => {
+      const session = getDealerSession();
+      const tabBar = rootEl.querySelector('.auth-tabs');
+      if (session && accountPanel) {
+        if (tabBar) tabBar.classList.add('hidden');
+        if (loginPanel) loginPanel.classList.add('hidden');
+        if (regPanel) regPanel.classList.add('hidden');
+        accountPanel.classList.remove('hidden');
+        const nameSpan = accountPanel.querySelector('.signedin-shop-name');
+        const phoneSpan = accountPanel.querySelector('.signedin-phone');
+        if (nameSpan) nameSpan.textContent = session.shopName || session.name || 'Wholesale Partner';
+        if (phoneSpan) phoneSpan.textContent = session.identifier || session.phone || '';
+      } else {
+        if (tabBar) tabBar.classList.remove('hidden');
+        if (accountPanel) accountPanel.classList.add('hidden');
+        switchTab('login');
+      }
+    };
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.getAttribute('data-auth-tab')));
+    });
+
+    const loginForm = rootEl.querySelector('.auth-form-login');
+    if (loginForm) {
+      loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const identifier = (loginForm.querySelector('[name="identifier"]')?.value || '').trim();
+        if (!identifier) return;
+        saveDealerSession({
+          name: 'Verified Dealer',
+          shopName: identifier.includes('@') ? identifier.split('@')[0] : `Dealer (${identifier.slice(-4)})`,
+          identifier,
+          loggedInAt: new Date().toISOString()
+        });
+        showToast('✓ Signed in to Dealer Account');
+        syncSessionState();
+        if (onAuthDone) onAuthDone();
+      });
+    }
+
+    const regForm = rootEl.querySelector('.auth-form-register');
+    if (regForm) {
+      regForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = (regForm.querySelector('[name="ownerName"]')?.value || '').trim();
+        const shopName = (regForm.querySelector('[name="shopName"]')?.value || '').trim();
+        const phone = (regForm.querySelector('[name="phone"]')?.value || '').trim();
+        const city = (regForm.querySelector('[name="city"]')?.value || '').trim();
+        const gst = (regForm.querySelector('[name="gst"]')?.value || '').trim();
+        saveDealerSession({
+          name,
+          shopName: shopName || name,
+          phone,
+          identifier: phone,
+          city,
+          gst,
+          loggedInAt: new Date().toISOString()
+        });
+        showToast('✓ Dealer account registered successfully');
+        syncSessionState();
+        if (onAuthDone) onAuthDone();
+      });
+    }
+
+    const logoutBtn = rootEl.querySelector('.auth-logout-btn');
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', () => {
+        logoutDealer();
+        syncSessionState();
+      });
+    }
+
+    rootEl._syncAuthState = syncSessionState;
+    syncSessionState();
+  }
+
+  function ensureAuthModal() {
+    let modal = document.getElementById('auth-modal');
+    if (modal) return modal;
+
+    modal = document.createElement('div');
+    modal.className = 'modal-backdrop hidden';
+    modal.id = 'auth-modal';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-labelledby', 'auth-modal-title');
+
+    modal.innerHTML = `
+      <div class="modal-dialog modal-auth">
+        <button type="button" class="modal-close-btn" id="auth-modal-close" aria-label="Close dialog">&times;</button>
+        <div class="modal-body auth-modal-wrap">
+          <div class="auth-header">
+            <span class="badge-pill teal">Wholesale Buyer Portal</span>
+            <h2 id="auth-modal-title">Dealer Account</h2>
+            <p>Sign in with your mobile number or register your framing shop for faster bulk orders.</p>
+          </div>
+
+          <div class="auth-tabs" role="tablist">
+            <button type="button" class="auth-tab-btn active" data-auth-tab="login">Dealer Sign In</button>
+            <button type="button" class="auth-tab-btn" data-auth-tab="register">Register Shop</button>
+          </div>
+
+          <div class="auth-panel-login">
+            <form class="rfq-form auth-form-login">
+              <div class="form-group">
+                <label for="modal-login-id">Mobile Number or Email *</label>
+                <input type="text" id="modal-login-id" name="identifier" required placeholder="e.g. +91 98765 43210">
+              </div>
+              <div class="form-group">
+                <label for="modal-login-pass">Password *</label>
+                <input type="password" id="modal-login-pass" name="password" required placeholder="Enter password">
+              </div>
+              <button type="submit" class="btn btn-primary btn-full">Sign In to Wholesale Account</button>
+              <p class="form-disclaimer">Protected by our <a href="privacy-policy.html">Privacy Policy</a> &amp; <a href="terms-and-conditions.html">Terms</a>.</p>
+            </form>
+          </div>
+
+          <div class="auth-panel-register hidden">
+            <form class="rfq-form auth-form-register">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="modal-reg-name">Owner Name *</label>
+                  <input type="text" id="modal-reg-name" name="ownerName" required placeholder="e.g. Rajesh Gupta">
+                </div>
+                <div class="form-group">
+                  <label for="modal-reg-shop">Shop / Studio Name *</label>
+                  <input type="text" id="modal-reg-shop" name="shopName" required placeholder="e.g. Gupta Art & Frames">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="modal-reg-phone">WhatsApp / Mobile *</label>
+                  <input type="tel" id="modal-reg-phone" name="phone" required minlength="10" placeholder="10-digit mobile">
+                </div>
+                <div class="form-group">
+                  <label for="modal-reg-city">City &amp; State *</label>
+                  <input type="text" id="modal-reg-city" name="city" required placeholder="e.g. Jaipur, RJ">
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="modal-reg-gst">GSTIN (Optional for B2B Invoice)</label>
+                <input type="text" id="modal-reg-gst" name="gst" placeholder="e.g. 07ABCDE1234F1Z5">
+              </div>
+              <label class="auth-checkbox-consent">
+                <input type="checkbox" required>
+                <span>I agree to the <a href="terms-and-conditions.html">Terms &amp; Conditions</a> and <a href="privacy-policy.html">Privacy Policy</a>.</span>
+              </label>
+              <button type="submit" class="btn btn-gold btn-full">Create Wholesale Account</button>
+            </form>
+          </div>
+
+          <div class="auth-panel-signedin hidden">
+            <div class="signedin-card">
+              <div class="success-icon">✓</div>
+              <h3 class="signedin-shop-name">Wholesale Partner</h3>
+              <p class="signedin-phone"></p>
+              <p class="signedin-note">Your wholesale carton rates are active across the catalog.</p>
+              <div class="signedin-actions">
+                <a href="products.html" class="btn btn-primary">Browse Wholesale Catalog</a>
+                <button type="button" class="btn btn-outline auth-logout-btn">Sign Out</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(modal);
+    bindAuthTabsAndForms(modal, null);
+
+    const closeBtn = modal.querySelector('#auth-modal-close');
+    if (closeBtn) closeBtn.addEventListener('click', closeAuthModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeAuthModal();
+    });
+
+    return modal;
+  }
+
+  function openAuthModal() {
+    const modal = ensureAuthModal();
+    if (modal._syncAuthState) modal._syncAuthState();
+    modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeAuthModal() {
+    const modal = document.getElementById('auth-modal');
+    if (!modal) return;
+    modal.classList.add('hidden');
+    document.body.style.overflow = '';
+  }
+
+  // =========================================================================
+  // Compliance Cookie Banner
+  // =========================================================================
+  function initCookieBanner() {
+    let existing = null;
+    try {
+      existing = localStorage.getItem('janki_cookie_consent');
+    } catch (e) {}
+    if (existing) return;
+
+    let banner = document.getElementById('cookie-consent-banner');
+    if (!banner) {
+      banner = document.createElement('div');
+      banner.id = 'cookie-consent-banner';
+      banner.className = 'cookie-banner';
+      banner.setAttribute('role', 'region');
+      banner.setAttribute('aria-label', 'Cookie Consent');
+      banner.innerHTML = `
+        <div class="cookie-banner-inner">
+          <div class="cookie-banner-text">
+            <strong>Cookies &amp; Local Storage Notice:</strong>
+            We use essential browser storage to save your inquiry list and pricing preferences. Read our
+            <a href="cookie-policy.html">Cookie Policy</a> and <a href="privacy-policy.html">Privacy Policy</a>.
+          </div>
+          <div class="cookie-banner-actions">
+            <button type="button" class="btn btn-outline btn-sm" id="cookie-essential-btn">Essential Only</button>
+            <button type="button" class="btn btn-primary btn-sm" id="cookie-accept-btn">Accept All</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(banner);
+    }
+
+    const saveConsent = (level) => {
+      try {
+        localStorage.setItem('janki_cookie_consent', JSON.stringify({
+          level,
+          updatedAt: new Date().toISOString()
+        }));
+      } catch (e) {}
+      banner.remove();
+      showToast(level === 'all' ? '✓ Cookie preferences saved' : '✓ Essential storage only active');
+    };
+
+    banner.querySelector('#cookie-accept-btn')?.addEventListener('click', () => saveConsent('all'));
+    banner.querySelector('#cookie-essential-btn')?.addEventListener('click', () => saveConsent('essential'));
+  }
+
+  window.openCookiePreferences = () => {
+    try { localStorage.removeItem('janki_cookie_consent'); } catch (e) {}
+    initCookieBanner();
+  };
 
   // =========================================================================
   // Toast Notifications
@@ -2133,12 +2497,41 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
+    // Dealer Login Modal Triggers & Standalone Login Page
+    document.querySelectorAll('.open-auth-link, #open-auth-modal-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        openAuthModal();
+      });
+    });
+
+    const standaloneAuthContainer = document.getElementById('standalone-auth-container');
+    if (standaloneAuthContainer) {
+      bindAuthTabsAndForms(standaloneAuthContainer, null);
+    }
+
+    // Contact Page Form
+    const contactPageForm = document.getElementById('contact-page-form');
+    const contactPageSuccess = document.getElementById('contact-page-success');
+    if (contactPageForm) {
+      contactPageForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        contactPageForm.classList.add('hidden');
+        if (contactPageSuccess) contactPageSuccess.classList.remove('hidden');
+        showToast('✓ Message sent! Our team will contact you soon.');
+      });
+    }
+
+    updateAuthButtonsUI();
+    initCookieBanner();
+
     // Keyboard ESC to close modals & drawers
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         closeQuickViewModal();
         closeRfqModal();
         closeRetailStoreModal();
+        closeAuthModal();
         toggleCartDrawer(false);
         if (elements.secondaryNav) {
           elements.secondaryNav.classList.remove('mobile-active');
